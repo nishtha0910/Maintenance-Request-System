@@ -1,5 +1,7 @@
-<?php 
-session_start();
+<?php
+require_once __DIR__ . '/includes/security_headers.php';
+require_once __DIR__ . '/includes/session_security.php';
+startApplicationSession();
 require_once __DIR__ . "/includes/auth.php";
 
 if (!isset($_SESSION["user_id"])) {
@@ -84,7 +86,7 @@ function escapeHtml(string $value): string
 <td><span class="badge badge-<?php echo escapeHtml(strtolower(str_replace(' ', '-', $request['status']))); ?>"><?php echo escapeHtml($request['status']); ?></span></td>
 <td><span class="badge badge-<?php echo escapeHtml(strtolower($request['priority'])); ?>"><?php echo escapeHtml($request['priority']); ?></span></td></tr><?php endforeach; ?>
 </tbody></table></div><?php endif; ?>
-<p style="margin-top:24px"><a href="my_requests.php">View request history and details &rarr;</a></p>
+<p class="request-history-link"><a href="my_requests.php">View request history and details &rarr;</a></p>
 </main>
 <?php require __DIR__ . "/includes/site_footer.php"; ?>
 </body>

@@ -1,5 +1,7 @@
 <?php
-session_start();
+require_once __DIR__ . '/includes/security_headers.php';
+require_once __DIR__ . '/includes/session_security.php';
+startApplicationSession();
 
 require_once __DIR__ . "/includes/auth.php";
 require_once __DIR__ . "/includes/request_pagination.php";
@@ -183,7 +185,7 @@ function escapeHtml(string $value): string
                     <?php foreach ($notifications as $notice): ?>
                         <li>
                             <?= escapeHtml($notice["tenant_name"]) ?> submitted
-                            <form method="post" action="admin_dashboard.php" style="display: inline; margin: 0;">
+                            <form method="post" action="admin_dashboard.php" class="notification-read-form">
                                 <input type="hidden" name="token" value="<?= escapeHtml($_SESSION["logout_token"]) ?>">
                                 <input type="hidden" name="notification_request_id" value="<?= (int) $notice["request_id"] ?>">
                                 <button type="submit">#<?= (int) $notice["request_id"] ?>: <?= escapeHtml($notice["title"]) ?></button>

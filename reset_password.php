@@ -1,5 +1,7 @@
 <?php
-session_start();
+require_once __DIR__ . '/includes/security_headers.php';
+require_once __DIR__ . '/includes/session_security.php';
+startApplicationSession();
 
 header("Cache-Control: no-store");
 header("Referrer-Policy: no-referrer");

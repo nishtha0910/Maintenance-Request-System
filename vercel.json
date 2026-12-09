@@ -12,7 +12,10 @@
   "routes": [
     {
       "src": "/assets/(.*)",
-      "dest": "/assets/$1"
+      "dest": "/assets/$1",
+      "headers": {
+        "X-Content-Type-Options": "nosniff"
+      }
     },
     {
       "src": "/(.*)",

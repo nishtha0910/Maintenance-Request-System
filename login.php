@@ -1,18 +1,27 @@
 <?php
-session_start();
+require_once __DIR__ . '/includes/security_headers.php';
+require_once __DIR__ . '/includes/session_security.php';
+startApplicationSession();
 
 require_once __DIR__ . "/includes/login_security.php";
 
+if (empty($_SESSION['login_csrf_token'])) {
+    $_SESSION['login_csrf_token'] = bin2hex(random_bytes(32));
+}
+
 $error = "";
-$success = $_SESSION["registration_success"] ?? "";
-unset($_SESSION["registration_success"]);
+$success = "";
 $transactionStarted = false;
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $email = $_POST["email"] ?? "";
     $password = $_POST["password"] ?? "";
 
-    if (!is_string($email) || !is_string($password)) {
+    $csrfToken = $_POST['csrf_token'] ?? null;
+    if (!is_string($csrfToken) || !hash_equals($_SESSION['login_csrf_token'], $csrfToken)) {
+        http_response_code(403);
+        $error = "Your form has expired. Refresh the page and try again.";
+    } elseif (!is_string($email) || !is_string($password)) {
         $error = "Invalid login details.";
     } else {
         $email = trim($email);
@@ -158,8 +167,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         exit("Access denied. Invalid user role.");
                     }
 
+                    unset($_SESSION['login_csrf_token']);
                     session_regenerate_id(true);
 
+                    $_SESSION["last_activity"] = time();
                     $_SESSION["user_id"] = $user["user_id"];
                     $_SESSION["name"] = $user["name"];
                     $_SESSION["role"] = $user["role"];
@@ -194,7 +205,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Maintenance Request System</title>
 
-<link rel="stylesheet" href="assets/css/app.css?v=1">
+    <link rel="stylesheet" href="assets/css/app.css?v=1">
+
 </head>
 <body class="auth-page">
 <?php require __DIR__ . "/includes/site_header.php"; ?>
@@ -204,28 +216,25 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <p> Enter your credentials to log in.</p>
 
         <?php if ($error): ?>
-            <div class="login-error" role="alert" aria-labelledby="login-error-heading">
-                <h3 id="login-error-heading">Login Failed</h3>
-                <p><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p>
-            </div>
+            <p role="alert">
+                <?php echo htmlspecialchars($error , ENT_QUOTES, 'UTF-8'); ?>
+            </p>
             <?php endif; ?>
                 <?php if ($success !==""): ?>
-            <p role="status">
+            <p role="alert">
                 <?php echo htmlspecialchars($success , ENT_QUOTES, 'UTF-8'); ?>
                 </p>
                 <?php endif; ?>
 
 
-      <form action="login.php" method="post" novalidate>
+            <form action="login.php" method="post" novalidate>
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['login_csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
             <label for="email">Email:</label>
             <input type="email" id="email" name="email"   placeholder="Enter your email" autocomplete="username"  required>
             <label for="password">Password:</label>
             <input type="password" id="password" name="password" placeholder="Enter your password"  autocomplete="current-password"  required>
-            <button type="submit"><?php echo $error !== "" ? "Try Again" : "Login"; ?></button>
+            <button type="submit">Login</button>
         </form>
-        <?php if ($error !== ""): ?>
-            <p class="login-link"><a href="login.php">Back to Login</a></p>
-        <?php endif; ?>
         <p class="login-link">
         <a href="forgot_password.php">Forgot Password?</a></p>
         <div class="login-link">

@@ -1,5 +1,7 @@
 <?php
-session_start();
+require_once __DIR__ . '/includes/security_headers.php';
+require_once __DIR__ . '/includes/session_security.php';
+startApplicationSession();
 
 require_once __DIR__ . "/includes/auth.php";
 
@@ -106,7 +108,7 @@ if(empty($_SESSION["password_token"])){
     <html lang="en">
         <head>
             <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, intial-scalke=1.0">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <title> Change Password- Maintenance Request System</title>
             
         <link rel="stylesheet" href="assets/css/app.css?v=1">

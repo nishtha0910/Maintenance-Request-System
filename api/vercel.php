@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../includes/security_headers.php';
 // Only explicitly listed application pages can be reached over HTTP.
 $root = dirname(__DIR__);
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
@@ -23,19 +24,6 @@ if (!in_array($page, $pages, true)) {
     http_response_code(404);
     exit('Page not found.');
 }
-ini_set('display_errors', '0');
-set_exception_handler(static function (Throwable $error): void {
-    error_log('Application error: ' . $error->getMessage());
-    http_response_code(503);
-    header('Cache-Control: no-store');
-    if (str_starts_with($_SERVER['SCRIPT_NAME'] ?? '', '/api/')) {
-        header('Content-Type: application/json; charset=utf-8');
-        echo json_encode(['error' => 'The service is temporarily unavailable. Please try again later.']);
-    } else {
-        header('Content-Type: text/html; charset=utf-8');
-        echo '<h1>Temporarily unavailable</h1><p>Please try again later.</p>';
-    }
-});
 $_SERVER['SCRIPT_NAME'] = '/' . $page;
 $_SERVER['PHP_SELF'] = '/' . $page;
 header('Cache-Control: no-store');

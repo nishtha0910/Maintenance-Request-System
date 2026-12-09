@@ -1,5 +1,7 @@
 <?php
-session_start();
+require_once __DIR__ . '/../includes/security_headers.php';
+require_once __DIR__ . '/../includes/session_security.php';
+startApplicationSession();
 
 header("Content-Type: application/json; charset=utf-8");
 header("Cache-Control: no-store");
@@ -196,6 +198,7 @@ try {
 
     session_regenerate_id(true);
 
+    $_SESSION["last_activity"] = time();
     $_SESSION["user_id"] = $user["user_id"];
     $_SESSION["name"] = $user["name"];
     $_SESSION["role"] = $user["role"];

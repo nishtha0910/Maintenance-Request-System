@@ -19,6 +19,6 @@ $database = 'maintenance_request_system';
 
 $conn=mysqli_connect($host, $user, $dbpassword, $database);
 if(!$conn){
-    die("Connection failed: " . mysqli_connect_error());
+    throw new mysqli_sql_exception('Database connection unavailable.');
 }
 ?>

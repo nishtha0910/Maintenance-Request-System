@@ -1,5 +1,7 @@
-<?php 
-session_start();
+<?php
+require_once __DIR__ . '/includes/security_headers.php';
+require_once __DIR__ . '/includes/session_security.php';
+startApplicationSession();
 
 $error = "";
 $message = "";

@@ -852,3 +852,6 @@ section[aria-labelledby="recent-notifications"] li button {
     overflow-wrap: anywhere;
     text-align: left;
 }
+
+.notification-read-form { display: inline; margin: 0; }
+.request-history-link { margin-top: 24px; }
