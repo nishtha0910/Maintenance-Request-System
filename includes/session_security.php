@@ -31,5 +31,21 @@ function startApplicationSession(): void
             $_SESSION['last_activity'] = $now;
         }
     }
+    // Revalidate web sessions against the database before any authorization check.
+    // CLI unit tests do not represent an authenticated HTTP request.
+    if (PHP_SAPI !== 'cli' && isset($_SESSION['user_id'])) {
+        global $conn;
+        require_once __DIR__ . '/../config/database.php';
+        $stmt = $conn->prepare('SELECT role FROM users WHERE user_id = ?');
+        $stmt->bind_param('i', $_SESSION['user_id']);
+        $stmt->execute();
+        $user = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        if (!$user || !in_array($user['role'], ['tenant', 'admin'], true)
+            || $user['role'] !== ($_SESSION['role'] ?? null)) {
+            $_SESSION = [];
+            session_regenerate_id(true);
+        }
+    }
     header('Cache-Control: no-store');
 }

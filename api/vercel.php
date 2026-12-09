@@ -7,7 +7,7 @@ $pages = [
     'login.php', 'register.php', 'logout.php', 'profile.php', 'EditProfile.php',
     'change_password.php', 'forgot_password.php', 'reset_password.php',
     'tenant_dashboard.php', 'my_requests.php', 'create_request.php',
-    'request_details.php', 'admin_dashboard.php', 'admin_request.php',
+    'request_details.php', 'admin_dashboard.php', 'admin_request.php', 'admin_users.php',
     'api/login.php', 'api/register.php', 'api/profile.php',
     'api/create_requests.php', 'api/my_requests.php',
     'api/admin_requests.php', 'api/update_request.php', 'api/delete_request.php'

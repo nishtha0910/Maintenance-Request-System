@@ -15,6 +15,7 @@ $uiPublic = in_array($uiPage, ['login.php','register.php','forgot_password.php',
 <?php else: ?>
 <a href="<?php echo $uiDashboard; ?>" <?php if ($uiPage === $uiDashboard) echo 'aria-current="page"'; ?>>Dashboard</a>
 <?php if (($_SESSION['role'] ?? '') === 'tenant'): ?><a href="my_requests.php" <?php if ($uiPage === 'my_requests.php') echo 'aria-current="page"'; ?>>My Requests</a><?php endif; ?>
+<?php if (($_SESSION['role'] ?? '') === 'admin'): ?><a href="admin_users.php" <?php if ($uiPage === 'admin_users.php') echo 'aria-current="page"'; ?>>Manage Users</a><?php endif; ?>
 <a href="profile.php" <?php if ($uiPage === 'profile.php') echo 'aria-current="page"'; ?>>Profile</a>
 <?php if (empty($_SESSION['logout_token'])) $_SESSION['logout_token'] = bin2hex(random_bytes(32)); ?>
 <form action="logout.php" method="POST"><input type="hidden" name="token" value="<?php echo htmlspecialchars($_SESSION['logout_token'], ENT_QUOTES, 'UTF-8'); ?>"><button type="submit">Logout</button></form>

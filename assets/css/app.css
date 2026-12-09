@@ -855,3 +855,8 @@ section[aria-labelledby="recent-notifications"] li button {
 
 .notification-read-form { display: inline; margin: 0; }
 .request-history-link { margin-top: 24px; }
+
+.user-management-list { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.user-management-card { background: #fff; border: 1px solid var(--line); border-radius: 1rem; padding: 1.25rem; overflow-wrap: anywhere; }
+.user-management-card h2 { font-size: 1.25rem; }
+.user-management-card select { width: 100%; margin-bottom: 1rem; }
