@@ -13,7 +13,11 @@ function createHostedDatabaseConnection(): mysqli
         throw new mysqli_sql_exception('Hosted database configuration is incomplete.');
     }
 
-    $caPath = getenv('DB_SSL_CA_PATH') ?: dirname(__DIR__) . '/config/aiven-ca.pem';
+    // Preserve Aiven rollback support while selecting public trust for alwaysdata.
+    $defaultCa = $dbHost === 'mysql-nishtha.alwaysdata.net'
+        ? '/config/public-ca-bundle.pem'
+        : '/config/aiven-ca.pem';
+    $caPath = getenv('DB_SSL_CA_PATH') ?: dirname(__DIR__) . $defaultCa;
     if (!is_readable($caPath)) {
         throw new mysqli_sql_exception('Database CA certificate is unavailable.');
     }
