@@ -1,5 +1,5 @@
 <?php
-// Uses only a connection-local TEMPORARY table; no real accounts or tables change.
+
 require_once __DIR__ . '/../includes/DatabaseSessionHandler.php';
 require __DIR__ . '/../config/database.php';
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);

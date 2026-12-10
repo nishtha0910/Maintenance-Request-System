@@ -24,7 +24,7 @@ function submitMaintenanceRequest(mysqli $conn, int $userId, string $title, stri
         throw $exception;
     }
 
-    // The request and dashboard notification are already committed.
+    
     try {
         require_once __DIR__ . "/request_email_notifications.php";
         emailAdminsAboutNewRequest($conn, $requestId, $title, $priority);

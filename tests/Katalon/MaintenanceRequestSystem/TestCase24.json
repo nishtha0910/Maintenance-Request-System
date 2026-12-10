@@ -1,0 +1,55 @@
+{
+    "configuration": {
+        "device": {
+            "orientation": "landscape",
+            "deviceName": "Desktop"
+        }
+    },
+    "type": "clickpath",
+    "version": "1.0",
+    "events": [
+        {
+            "description": "Loading of \"http://localhost/maintenance-request-system/admin_dashboard.php?q=kitchen+tap&status=&priority=&sort=newest\"",
+            "wait": {
+                "waitFor": "page_complete"
+            },
+            "target": {},
+            "type": "navigate",
+            "url": "http://localhost/maintenance-request-system/admin_dashboard.php?q=kitchen+tap&status=&priority=&sort=newest"
+        },
+        {
+            "description": "type kitchen tap",
+            "wait": {
+                "waitFor": "page_complete"
+            },
+            "target": {
+                "locators": [
+                    {
+                        "type": "css",
+                        "value": "#request-search"
+                    }
+                ]
+            },
+            "type": "keystrokes",
+            "textValue": "kitchen tap",
+            "simulateBlurEvent": true,
+            "masked": false
+        },
+        {
+            "description": "click",
+            "wait": {
+                "waitFor": "page_complete"
+            },
+            "target": {
+                "locators": [
+                    {
+                        "type": "xpath",
+                        "value": "//main[@id='main-content']/form/div/button"
+                    }
+                ]
+            },
+            "type": "click",
+            "button": 0
+        }
+    ]
+}

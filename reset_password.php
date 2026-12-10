@@ -67,7 +67,6 @@ if (!is_string($token) || !preg_match('/^[a-f0-9]{64}$/', $token)) {
                 $conn->begin_transaction();
                 $transactionStarted = true;
 
-                // Lock the account, matching the reset-request lock order.
                 $lock = $conn->prepare(
                     "SELECT user_id FROM users WHERE user_id = ? FOR UPDATE"
                 );
@@ -76,7 +75,7 @@ if (!is_string($token) || !preg_match('/^[a-f0-9]{64}$/', $token)) {
                 $account = $lock->get_result()->fetch_assoc();
                 $lock->close();
 
-                // Recheck the token inside the transaction.
+                
                 $check = $conn->prepare(
                     "SELECT reset_id FROM password_reset_tokens
                      WHERE user_id = ? AND token_hash = ?
@@ -101,7 +100,7 @@ if (!is_string($token) || !preg_match('/^[a-f0-9]{64}$/', $token)) {
                     $update->execute();
                     $update->close();
 
-                    // Consume the reset link so it cannot be reused.
+                    
                     $delete = $conn->prepare(
                         "DELETE FROM password_reset_tokens WHERE user_id = ?"
                     );

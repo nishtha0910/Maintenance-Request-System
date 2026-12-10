@@ -1,42 +1,73 @@
-# Vercel and Aiven deployment
+# Vercel and alwaysdata Deployment
 
-The existing XAMPP pages continue to work locally. Vercel routes requests through
-api/vercel.php, which allows only known public pages. Private PHP, SQL, dependency,
-and configuration files cannot be requested through this entry point.
+The existing XAMPP pages continue to work locally. Vercel routes requests through `api/vercel.php`, which allows only known public pages. Private PHP, SQL, dependency and configuration files cannot be requested through this entry point.
 
 ## Database
-Import the application schema into Aiven defaultdb, then run database/app_sessions.sql.
-Sessions expire after 30 minutes of inactivity. The database session handler uses
-per-session advisory locks and a separate connection from application transactions.
 
-## Vercel project
-Use Other, root ./, Node.js 22.x, and leave build/output overrides unset.
-vercel.json builds one PHP function with the community vercel-php@0.9.0 runtime
-(PHP 8.5), plus static assets. Composer dependencies are installed by that runtime.
-Local validation runs on PHP 8.2; verify the deployed PHP 8.5 flows before hand-in.
+The application uses MariaDB hosted on alwaysdata. Import the application database schema into the alwaysdata database and run `database/app_sessions.sql` if the session table has not already been created.
 
-Set these private environment variables in Vercel:
-- APP_ENV: production
-- DB_HOST: the Aiven hostname
-- DB_PORT: 23733
-- DB_NAME: defaultdb
-- DB_USER: avnadmin
-- DB_PASSWORD: the Aiven password
-- APP_URL: the final HTTPS site origin (no trailing slash)
-- SMTP_HOST: smtp.gmail.com (or your STARTTLS provider)
-- SMTP_USER: the sending email address
-- SMTP_PASSWORD: its app password
+The application previously used Aiven MySQL before migrating to alwaysdata MariaDB.
 
-The checked-in config/aiven-ca.pem is a public CA certificate, not a private key.
-Do not commit passwords or config/mail.local.php. .vercelignore excludes local
-secrets, tests and SQL exports. Preview deployments must not share a production
-database unless intentionally authorized.
+Database connections use TLS encryption with server certificate verification.
 
-## After deployment
-Check root redirect and CSS; register and log in; verify sessions survive several
-requests; create a maintenance request and check the redirect/history; log out.
-Create an administrator by changing only the intended registered test account's
-role to lowercase admin in the database. Check admin status/priority updates and
-tenant API denial. Test password-reset email with the final APP_URL.
-Confirm /config/database.php, /composer.json and /tests/ return 404.
-No local accounts were copied: the hosted database starts without users.
+Sessions expire after 30 minutes of inactivity. The database session handler uses per-session advisory locks and a separate connection from application transactions.
+
+## Vercel Project
+
+Use Other, root `./`, Node.js 22.x, and leave build/output overrides unset.
+
+`vercel.json` builds one PHP function with the community `vercel-php@0.9.0` runtime (PHP 8.5), plus static assets. Composer dependencies are installed by that runtime.
+
+Verify the deployed application workflows before submission.
+
+Set the following private environment variables in Vercel:
+
+| Environment Variable | Value |
+|---|---|
+| APP_ENV | production |
+| DB_HOST | mysql-nishtha.alwaysdata.net|
+| DB_PORT | 3306 |
+| DB_NAME | nishtha_maintenance_system |
+| DB_USER |nishtha |
+| DB_PASSWORD | password |
+| APP_URL |     https://maintenance-request-system-ivory.vercel.app |
+
+
+Configure any additional TLS-related environment variables required by the application's database configuration.
+
+Database and SMTP credentials must be stored securely in Vercel environment variables and must not be committed to GitHub.
+
+Do not commit passwords, private environment files or `config/mail.local.php`.
+
+The `.vercelignore` file excludes local secrets, tests and SQL exports. Preview deployments must not share a production database unless intentionally authorized.
+
+## Database Migration
+
+The application database was migrated from Aiven MySQL to alwaysdata MariaDB.
+
+A complete SQL backup was created and imported into the new database. Row counts were compared across all eight tables to verify that the existing data was preserved.
+
+The database connection was verified using TLS encryption with server certificate and hostname verification.
+
+## After Deployment
+
+- Check the root redirect and CSS styling.
+- Verify user registration and login.
+- Confirm sessions remain active across multiple requests.
+- Create a maintenance request and verify that it appears in the request history.
+- Verify logout functionality.
+- Check administrator status and priority updates.
+- Verify tenant access restrictions and API authorization.
+- Test password-reset email using the final `APP_URL`.
+- Confirm that `/config/database.php`, `/composer.json` and `/tests/` are not publicly accessible.
+- Verify that newly submitted requests are stored in the alwaysdata database.
+
+Existing application data was preserved during the database migration.
+
+## Deployed Website
+
+https://maintenance-request-system-ivory.vercel.app/
+
+## GitHub Repository
+
+https://github.com/nishtha0910/Maintenance-Request-System

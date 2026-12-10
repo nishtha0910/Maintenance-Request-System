@@ -131,12 +131,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             );
                         }
 
-                        // The attempt inserted above guarantees a row exists.
+                      
                         $checkedAt = strtotime(
                             $attemptRows[0]["checked_at"] . " UTC"
                         );
 
-                        // Use the same rule that our PHPUnit tests exercise.
+                        
                         if (shouldLockAccount($failedAttemptTimes, $checkedAt)) {
                             $lock = $conn->prepare(
                                 "UPDATE users

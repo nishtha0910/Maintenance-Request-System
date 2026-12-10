@@ -1,5 +1,5 @@
 <?php
-// Configure before starting a session; preserve the hosted database session handler.
+// Configure before starting a session.
 function startApplicationSession(): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) {
@@ -31,8 +31,8 @@ function startApplicationSession(): void
             $_SESSION['last_activity'] = $now;
         }
     }
-    // Revalidate web sessions against the database before any authorization check.
-    // CLI unit tests do not represent an authenticated HTTP request.
+    
+   
     if (PHP_SAPI !== 'cli' && isset($_SESSION['user_id'])) {
         global $conn;
         require_once __DIR__ . '/../config/database.php';

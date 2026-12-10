@@ -87,7 +87,6 @@ if(empty($_SESSION["password_token"])){
                 $update->execute();
                 $update->close();
 
-                // Refresh this session's ID and form token.
                 session_regenerate_id(true);
                 $_SESSION["password_token"] = bin2hex(random_bytes(32));
 

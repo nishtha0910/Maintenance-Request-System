@@ -1,5 +1,5 @@
 <?php
-// Serialize role changes so concurrent administrators cannot remove the last admin.
+
 function changeUserRole(mysqli $db, int $actorId, int $targetId, string $role): void
 {
     if (!in_array($role, ['tenant', 'admin'], true) || $targetId < 1) {
