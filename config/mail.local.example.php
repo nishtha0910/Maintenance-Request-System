@@ -1,6 +1,6 @@
 <?php
 
 return [
-    "email" => "nishthachaudhari0910@gmail.com",
-    "app_password" => "oxhh abtk rpcn hqxp"
+    "email" => "your-email@gmail.com",
+    "app_password" => "your-app-password"
 ];
