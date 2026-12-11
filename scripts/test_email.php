@@ -1,6 +1,6 @@
 <?php
 
-//Run this test from terminal only.
+
 
 if(PHP_SAPI !== "cli"){
     http_response_code(404);
