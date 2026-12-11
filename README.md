@@ -2,203 +2,227 @@
 
 **Capstone — COMP 10202, Mohawk College**
 
-**Author:** Nishtha Chaudhari (000930353)
+**Author:** Nishtha Chaudhari  
+**Student Number:** 000930353
 
 - **Live Website:** https://maintenance-request-system-ivory.vercel.app/login.php
 - **GitHub Repository:** https://github.com/nishtha0910/Maintenance-Request-System
 
 ## Overview
 
-The Maintenance Request System is a web application that allows tenants to submit and track maintenance requests and administrators to manage and resolve reported issues.
+The Maintenance Request System allows tenants to submit and track maintenance requests while administrators manage those requests.
 
-Tenants can register, sign in, manage their profiles, submit maintenance requests, view request history and add comments.
+Tenants can register, sign in, manage their profiles, change or reset passwords, submit requests, view request history and add comments.
 
 Administrators can review requests, update status and priority, add resolution notes, delete requests, manage user roles and review notifications.
 
-The application uses PHP, HTML, CSS, JavaScript and MySQL/MariaDB. Vercel provides application hosting, while alwaysdata provides the hosted MariaDB database.
+The application includes searching, filtering, sorting and pagination.
 
-## Technologies Used
+## Technologies
 
-- PHP
-- HTML5
-- CSS3
-- JavaScript
+- PHP, HTML, CSS and JavaScript
 - MySQL/MariaDB
 - Apache/XAMPP
 - Composer
-- Vercel
-- alwaysdata
-- PHPUnit
-- Postman and Newman
-- Katalon Recorder
-- OWASP ZAP
+- PHPMailer for SMTP email delivery
+- Vercel with the community vercel-php runtime
+- alwaysdata for the hosted MariaDB database
+- PHPUnit, Postman/Newman and Katalon Recorder
+- OWASP ZAP, WAVE and Chrome DevTools
+- Python for additional integration tests
 
 ## Requirements
 
-- PHP 8.2 or later, subject to Composer dependency requirements
+- PHP compatible with the supplied Composer dependencies; recorded unit tests used PHP 8.4.28
+- Composer 2
 - Apache/XAMPP
 - MySQL or MariaDB
-- Composer 2
-- Google Chrome
-- Node.js and npm for Newman testing
+- Node.js and npm for Newman
+- Python 3 for integration tests
+- Chrome and Katalon Recorder for browser tests
 
 Required PHP extensions include mysqli, mbstring, openssl, session, DOM, XML, XMLWriter, libxml, tokenizer and ctype.
 
-## Local Setup (Windows / XAMPP)
+## Local Setup
 
-### 1. Set Up the Project
+### 1. Extract the Project
 
-Extract or clone the project into:
+Place the project in:
 
-`C:\xampp\htdocs\maintenance-request-system`
+```text
+C:\xampp\htdocs\maintenance-request-system
+```
 
-Open the project folder in Visual Studio Code.
+Open this folder in Visual Studio Code.
 
 ### 2. Install Dependencies
 
-Run the following command in the terminal:
+Run from the project folder:
 
-`composer install`
+```powershell
+composer install
+```
 
-Composer installs the required dependencies using the supplied composer.lock file.
+This installs PHPMailer and PHPUnit using the supplied Composer configuration and lock file.
 
-### 3. Configure the Database
+### 3. Create the Database
 
-1. Start Apache and MySQL using the XAMPP Control Panel.
+1. Start Apache and MySQL in XAMPP.
 2. Open phpMyAdmin.
-3. Create an empty database named `maintenance_request_system` using utf8mb4 encoding.
-4. Select the database and import `database/schema.sql`.
+3. Create an empty database named `maintenance_request_system`.
+4. Select it and import `database/schema.sql`.
 
-The schema contains the database structure exported from the hosted MariaDB database, including all eight tables, primary keys, foreign keys and indexes. Existing user records, password hashes, session data and other private records have been excluded.
+The schema includes all eight application tables, indexes and foreign keys. It does not include existing user accounts or production records.
 
-The individual SQL migration files are retained for reference. Do not execute them again after importing the complete schema.
+The other SQL files are retained for reference. Do not apply them again after importing the complete schema.
 
 ### 4. Configure the Database Connection
 
-The default local database configuration uses localhost, the root username and an empty password, as commonly configured in XAMPP.
+The default local configuration in `config/database.php` uses:
 
-If different settings are required, configure the local database environment variables or update the local database configuration without committing private credentials.
+- Host: `localhost`
+- Database: `maintenance_request_system`
+- Username: `root`
+- Password: empty
 
-The `.env.example` file provides a reference for environment variables. It does not automatically load environment variables.
+Adjust these settings if your local database uses different credentials.
 
-### 5. Configure Email Functionality
+The `.env.example` file documents deployment variables. It does not automatically load environment variables.
+
+### 5. Configure Email
 
 Copy:
 
-`config/mail.local.example.php`
+```text
+config/mail.local.example.php
+```
 
-To:
+to:
 
-`config/mail.local.php`
+```text
+config/mail.local.php
+```
 
-Enter your own email address and email application password in the local configuration file.
+Enter your sending email address and email application password.
 
-The private configuration file must not be committed to GitHub or included in the source code submission.
+PHPMailer sends password-reset emails through SMTP. Keep the private configuration file out of Git and the submission ZIP.
 
-### 6. Launch the Application
+### 6. Open the Application
 
-Open:
+Visit:
 
+```text
 http://localhost/maintenance-request-system/login.php
+```
 
-Adjust the port if Apache uses a different port.
+Adjust the port if your Apache configuration uses another port.
 
-### 7. Create Test Accounts
+### 7. Create Local Test Accounts
 
-Register two disposable accounts through the application.
+Register disposable accounts through the application.
 
-Using phpMyAdmin, update the intended administrator's role in the users table to `admin`. Keep the tenant account's role as `tenant`.
+In phpMyAdmin, change the intended administrator account's role to `admin`. Leave tenant accounts with the role `tenant`.
 
-No existing user accounts are included in the database schema.
-
-## Application Features
-
-### Tenant Features
-
-- Account registration and authentication
-- Profile management
-- Password management and recovery
-- Maintenance request submission
-- Request history
-- Request status tracking
-- Comments on maintenance requests
-
-### Administrator Features
-
-- View maintenance requests
-- Filter and sort maintenance requests
-- Update request status and priority
-- Add resolution notes
-- Delete maintenance requests
-- Manage user roles
-- View maintenance request notifications
-
-### Security Features
-
-- Password hashing
-- Session management
-- Account lockout
-- CSRF protection
-- Input validation
-- Role-based authorization
-- Prepared SQL statements
-- Password reset tokens
-- Security headers
-- Session revocation following role changes
+The supplied database schema contains no existing accounts.
 
 ## Testing
 
 ### PHPUnit
 
-PHPUnit is used to test application logic, validation and security-related functionality.
+Run from the project folder:
 
-The supplied `phpunit.xml` configuration discovers the PHP test classes within the tests directory.
+```powershell
+php vendor/bin/phpunit
+```
 
-Run the tests on Windows:
+The `phpunit.xml` configuration discovers the PHP test classes in `tests`.
 
-`vendor\bin\phpunit.bat`
+The recorded run completed:
 
-On Linux or macOS:
-
-`php vendor/bin/phpunit`
+- 38 tests
+- 98 assertions
+- All tests passed
 
 ### Postman and Newman
 
-API testing collections are available in:
+The collection and PowerShell runner are located in:
 
-`tests/Postman/`
+```text
+tests/Postman/Maintenance-System-runnable.postman_collection.json
+tests/Postman/run-local-postman.ps1
+```
 
-The updated final collection is:
+Before running:
 
-`Maintenance_Request_System_Final.postman_collection.json`
+1. Start the local application and database.
+2. Create a local administrator account.
+3. Keep at least one existing disposable maintenance request so the sorting test can compare multiple requests.
 
-Import the collection into Postman and configure the following variables:
+Run from the project folder:
 
-| Variable | Description |
-|---|---|
-| base_url | Local application URL |
-| password | Disposable tenant account password |
-| admin_email | Local administrator email |
-| admin_password | Local administrator password |
-| tenant_email | Generated test tenant email |
-| csrf_token | Captured during authentication |
-| request_id | Captured during request creation |
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\tests\Postman\run-local-postman.ps1"
+```
 
-The final collection includes the original API request workflows and a separate administrator authentication request.
+Enter the local administrator email and password when prompted. These are application credentials, not database credentials.
 
-The collection supports dynamic CSRF tokens and maintenance request IDs instead of relying on previously recorded security tokens and fixed identifiers.
+The runner:
 
-Newman can also be used to execute the collection from the command line by supplying the required test variables privately.
+- Uses `http://localhost/maintenance-request-system`.
+- Generates a fresh tenant email and password.
+- Creates a test tenant.
+- Captures CSRF tokens and the newly created request ID.
+- Logs in separately as an administrator.
+- Runs 13 API cases plus administrator-login setup.
+- Deletes the request created by the run after successful checks.
+- Stops when a test fails.
+- Saves terminal output to `tests/Postman/postman-results.txt`.
 
-Use a disposable local database when running automated API tests. Some tests create, update and delete maintenance requests.
+The test tenant remains in the local database after the run. If a run stops early, its request may also remain.
 
-The revised collection requires local execution to confirm its results. Historical testing results are documented separately in the final project report.
+The recorded successful run completed 33 assertions with zero failures and Newman exit code 0.
+
+Use a disposable local database. These tests create, update and delete data.
+
+### Additional Integration Tests
+
+The scripts are located in `tests/Integration`:
+
+- `check-security-http.py`
+- `check-comment-password.py`
+- `check-user-management.py`
+- `check-reliability.py`
+- `security-fixture.php`
+
+The HTTP tests use the PHP fixture to create and clean up temporary test data.
+
+Before running, review and adjust:
+
+- The PHP executable path in the Python scripts.
+- The application URL and port; the recorded HTTP tests use port 8081.
+- The application root path in `check-reliability.py`.
+- The local database connection in `security-fixture.php`.
+
+Run from the project folder:
+
+```powershell
+python ".\tests\Integration\check-security-http.py"
+python ".\tests\Integration\check-comment-password.py"
+python ".\tests\Integration\check-user-management.py"
+python ".\tests\Integration\check-reliability.py"
+```
+
+These scripts check authentication, authorization, request ownership, CSRF rejection, comments, password changes, user management, session expiry and error handling.
+
+Run them only against a disposable local test database.
 
 ### Katalon Recorder
 
 The 27 browser test case exports are available in:
 
-`tests/Katalon/MaintenanceRequestSystem/`
+```text
+tests/Katalon/MaintenanceRequestSystem/
+```
 
 The tests cover tenant and administrator workflows, including authentication, registration, profile management and maintenance request management.
 
@@ -210,73 +234,56 @@ Some exported clickpaths may require additional configuration or assertions from
 
 Do not execute destructive browser tests against the production database.
 
-### OWASP ZAP
+### Security, Accessibility and Responsive Testing
 
-OWASP ZAP was used to assess application security and identify potential web application vulnerabilities.
+OWASP ZAP was used to inspect application traffic and review potential security findings.
 
-Security testing findings and supporting evidence are documented in the final project report.
+WAVE and manual checks were used to assess accessibility, including keyboard navigation and browser zoom.
+
+Chrome DevTools was used to inspect responsive layouts and record page-load timings.
+
+Results and screenshots are included in the final report.
 
 ## Deployment
 
-The application is deployed using Vercel, with MariaDB hosted on alwaysdata.
+The website runs on Vercel using the community vercel-php runtime. Its MariaDB database is hosted on alwaysdata.
 
-### Live Application
+Configure database and SMTP credentials privately through Vercel environment variables. The `.env.example` file provides the variable names.
 
-https://maintenance-request-system-ivory.vercel.app/login.php
+The project includes `vercel.json` and public CA certificates for the supported hosted database configurations.
 
-### Database Hosting
-
-- Provider: alwaysdata
-- Database engine: MariaDB
-
-### Environment Configuration
-
-The `.env.example` file documents the required deployment environment variables.
-
-Actual database and SMTP credentials must be configured privately through Vercel environment variables.
-
-The project includes `vercel.json` and public CA certificates required for supported deployment configurations.
-
-Additional deployment information is available in `DEPLOYMENT.md`.
+See `DEPLOYMENT.md` for deployment instructions.
 
 ## Project Structure
 
-| Directory or File | Description |
+| Location | Contents |
 |---|---|
-| api/ | API endpoints and hosted request routing |
-| assets/ | CSS, JavaScript and application assets |
-| config/ | Database configuration, public certificates and email configuration template |
-| database/ | Database schema and original SQL migration files |
-| includes/ | Authentication, validation, session management and reusable functions |
-| scripts/ | Diagnostic and testing scripts |
-| tests/ | PHPUnit, Postman and Katalon test files |
-| .env.example | Environment configuration reference |
-| .gitignore | Git exclusion rules |
-| composer.json | PHP dependency configuration |
-| composer.lock | Locked dependency versions |
-| phpunit.xml | PHPUnit test configuration |
-| vercel.json | Vercel deployment configuration |
-| DEPLOYMENT.md | Deployment documentation |
-| README.md | Project documentation |
+| `api/` | API endpoints and hosted routing |
+| `assets/` | CSS and JavaScript |
+| `config/` | Database configuration, certificates and email template |
+| `database/` | Complete schema and supporting SQL files |
+| `includes/` | Shared authentication, validation and application functions |
+| `scripts/` | Diagnostic utilities |
+| `tests/` | PHPUnit test classes |
+| `tests/Postman/` | Newman collection and PowerShell runner |
+| `tests/Katalon/` | Browser test exports |
+| `tests/Integration/` | Integration scripts and test fixture |
+| `composer.json` and `composer.lock` | PHP dependencies |
+| `phpunit.xml` | PHPUnit configuration |
+| `README.md` | Setup and testing instructions |
+| `DEPLOYMENT.md` | Hosted deployment instructions |
 
-## Security and Source Code Submission
+## Private Configuration
 
-Private database credentials, SMTP credentials, application passwords and other sensitive configuration values must not be included in the public repository or source code submission.
+Do not commit or submit:
 
-Composer dependencies can be restored using `composer install`.
+- Actual database or SMTP passwords
+- `.env` files containing private values
+- `config/mail.local.php`
+- Production database backups
+- Saved authentication cookies or session tokens
+- Private keys
 
-The database schema allows the application database to be recreated without including existing user information or production records.
+Composer dependencies can be restored with `composer install`.
 
-Testing evidence, security assessment findings and project development details are provided separately in the final project report.
-
-## Author
-
-**Nishtha Chaudhari**
-
-Student ID: 000930353
-
-Computer Systems Technology — Software Development
-
-Mohawk College
-
-Capstone — COMP 10202
+Evaluator credentials are provided separately in the final report.

@@ -1,0 +1,636 @@
+{
+  "info": {
+    "_postman_id": "c1af564d-5f84-4a68-a34f-b5a90da56f36",
+    "name": "Maintenance Request System - Local API Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "56858112",
+    "_collection_link": "https://go.postman.co/collection/56858112-c1af564d-5f84-4a68-a34f-b5a90da56f36?source=collection_link",
+    "description": "13 API cases plus administrator-login setup. Fresh tenant per run. Deletion runs last and targets only the request created by this run."
+  },
+  "item": [
+    {
+      "name": "API-01 Register User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Registration returns 201 Created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"A tenant account is created with the submitted details\", function () {",
+              "    const sent = JSON.parse(",
+              "        pm.variables.replaceIn(pm.request.body.raw)",
+              "    );",
+              "    const data = pm.response.json();",
+              "",
+              "    pm.expect(data.user.user_id).to.be.a(\"number\").and.above(0);",
+              "    pm.expect(data.user.name).to.eql(sent.name);",
+              "    pm.expect(data.user.email).to.eql(sent.email);",
+              "    pm.expect(data.user.role).to.eql(\"tenant\");",
+              "    pm.expect(data.user).not.to.have.property(\"password\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": false,
+        "followRedirects": true,
+        "protocolVersion": "auto",
+        "strictSSL": false
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"API Test User\", \"email\": \"{{tenant_email}}\", \"password\": \"{{tenant_password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/register.php",
+        "description": "API-01 Register User."
+      },
+      "response": []
+    },
+    {
+      "name": "API-02 Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login returns 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Login returns user details and a CSRF token\", function () {",
+              "    const data = pm.response.json();",
+              "",
+              "    pm.expect(data.message).to.eql(\"Login successful.\");",
+              "    pm.expect(data.user.email).to.eql(pm.environment.get(\"tenant_email\"));",
+              "    pm.expect(data.csrf_token).to.match(/^[a-f0-9]{64}$/);",
+              "",
+              "    pm.collectionVariables.set(\"csrf_token\", data.csrf_token);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": false,
+        "followRedirects": true,
+        "protocolVersion": "auto",
+        "strictSSL": false
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{tenant_email}}\", \"password\": \"{{tenant_password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/login.php"
+      },
+      "response": []
+    },
+    {
+      "name": "API-03 View Profile",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Profile returns 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Profile belongs to the logged-in account\", function () {",
+              "    const data = pm.response.json();",
+              "",
+              "    pm.expect(data.profile.email).to.eql(pm.environment.get(\"tenant_email\"));",
+              "    pm.expect(data.profile.role).to.eql(\"tenant\");",
+              "    pm.expect(data.profile).not.to.have.property(\"password\");",
+              "});",
+              "",
+              "pm.test(\"Profile returns a CSRF token\", function () {",
+              "    const data = pm.response.json();",
+              "",
+              "    pm.expect(data.csrf_token).to.match(/^[a-f0-9]{64}$/);",
+              "    pm.collectionVariables.set(\"csrf_token\", data.csrf_token);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/profile.php"
+      },
+      "response": []
+    },
+    {
+      "name": "API-04 Update Profile",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Profile update returns 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response confirms the requested changes\", function () {",
+              "    const sent = JSON.parse(",
+              "        pm.variables.replaceIn(pm.request.body.raw)",
+              "    );",
+              "    const data = pm.response.json();",
+              "",
+              "    pm.expect(data.message).to.eql(\"Profile updated successfully.\");",
+              "    pm.expect(data.profile.name).to.eql(sent.name);",
+              "    pm.expect(data.profile.email).to.eql(sent.email);",
+              "    pm.expect(data.profile.role).to.eql(\"tenant\");",
+              "    pm.expect(data.profile).not.to.have.property(\"password\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": false,
+        "followRedirects": true,
+        "protocolVersion": "auto",
+        "strictSSL": false
+      },
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"API Test User Updated\", \"email\": \"{{tenant_email}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/profile.php"
+      },
+      "response": []
+    },
+    {
+      "name": "API-05 Create Maintenance Request",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Avoid using an older request ID if creation fails.",
+              "pm.collectionVariables.unset(\"request_id\");",
+              "",
+              "pm.test(\"Request creation returns 201 Created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Created request contains the submitted details\", function () {",
+              "    const sent = JSON.parse(",
+              "        pm.variables.replaceIn(pm.request.body.raw)",
+              "    );",
+              "    const data = pm.response.json();",
+              "",
+              "    pm.expect(data.message).to.eql(",
+              "        \"Maintenance request submitted successfully.\"",
+              "    );",
+              "    pm.expect(data.request.request_id).to.be.a(\"number\").and.above(0);",
+              "    pm.expect(data.request.title).to.eql(sent.title);",
+              "    pm.expect(data.request.description).to.eql(sent.description);",
+              "    pm.expect(data.request.priority).to.eql(sent.priority);",
+              "    pm.expect(data.request.status).to.eql(\"Submitted\");",
+              "",
+              "    if (pm.response.code === 201) {",
+              "        pm.collectionVariables.set(",
+              "            \"request_id\",",
+              "            data.request.request_id",
+              "        );",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Broken sink - API test\", \"description\": \"Local automated test {{search_marker}}\", \"priority\": \"Medium\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/create_requests.php"
+      },
+      "response": []
+    },
+    {
+      "name": "API-06 Tenant Request History.",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Request history returns 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains a request list and matching count\", function () {",
+              "    const data = pm.response.json();",
+              "",
+              "    pm.expect(data.requests).to.be.an(\"array\");",
+              "    pm.expect(data.count).to.eql(data.requests.length);",
+              "});",
+              "",
+              "pm.test(\"History includes the request created in Case 5\", function () {",
+              "    const data = pm.response.json();",
+              "    const savedId = pm.collectionVariables.get(\"request_id\");",
+              "",
+              "    pm.expect(savedId, \"Run Case 5 successfully first\").to.exist;",
+              "",
+              "    const createdRequest = data.requests.find(",
+              "        request => Number(request.request_id) === Number(savedId)",
+              "    );",
+              "",
+              "    pm.expect(createdRequest, \"Created request appears in history\")",
+              "        .to.be.an(\"object\");",
+              "    pm.expect(createdRequest.title).to.eql(\"Broken sink - API test\");",
+              "    pm.expect(createdRequest.priority).to.eql(\"Medium\");",
+              "    pm.expect(createdRequest.status).to.eql(\"Submitted\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/my_requests.php"
+      },
+      "response": []
+    },
+    {
+      "name": "SETUP Administrator login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Administrator login succeeds\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Administrator role and CSRF token confirmed\", () => {",
+              " const d=pm.response.json();",
+              " pm.expect(d.user.role).to.eql(\"admin\");",
+              " pm.expect(d.csrf_token).to.match(/^[a-f0-9]{64}$/);",
+              " pm.collectionVariables.set(\"csrf_token\",d.csrf_token);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": false,
+        "followRedirects": true,
+        "protocolVersion": "auto",
+        "strictSSL": false
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{admin_email}}\", \"password\": \"{{admin_password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/login.php"
+      },
+      "response": []
+    },
+    {
+      "name": "API-07 Admin View All Requests",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Administrator request list returns 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains requests and a matching count\", function () {",
+              "    const data = pm.response.json();",
+              "",
+              "    pm.expect(data.requests).to.be.an(\"array\");",
+              "    pm.expect(data.count).to.eql(data.requests.length);",
+              "});",
+              "",
+              "pm.test(\"Administrator can see the tenant request from Case 5\", function () {",
+              "    const data = pm.response.json();",
+              "    const savedId = pm.collectionVariables.get(\"request_id\");",
+              "",
+              "    pm.expect(savedId, \"Run Case 5 successfully first\").to.exist;",
+              "",
+              "    const request = data.requests.find(",
+              "        item => Number(item.request_id) === Number(savedId)",
+              "    );",
+              "",
+              "    pm.expect(request, \"Tenant request is visible to administrator\")",
+              "        .to.be.an(\"object\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/admin_requests.php"
+      },
+      "response": []
+    },
+    {
+      "name": "API-08 Admin Update Status and Priority",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Update returns 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Correct request is updated\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(Number(data.request.request_id)).to.eql(Number(pm.collectionVariables.get(\"request_id\")));",
+              "});",
+              "",
+              "pm.test(\"Status is In Progress\", function () {",
+              "    pm.expect(pm.response.json().request.status)",
+              "        .to.eql(\"In Progress\");",
+              "});",
+              "",
+              "pm.test(\"Priority is High\", function () {",
+              "    pm.expect(pm.response.json().request.priority)",
+              "        .to.eql(\"High\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"In Progress\", \"priority\": \"High\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/update_request.php?id={{request_id}}"
+      },
+      "response": []
+    },
+    {
+      "name": "API-09 Add resolution notes ",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"Completed\", \"priority\": \"Medium\", \"resolution_notes\": \"Pipe repaired and tested.\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/update_request.php?id={{request_id}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Resolution notes update returns 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Resolution notes and status saved on the created request\", () => {",
+              " const r=pm.response.json().request;",
+              " pm.expect(Number(r.request_id)).to.eql(Number(pm.collectionVariables.get(\"request_id\")));",
+              " pm.expect(r.resolution_notes).to.eql(\"Pipe repaired and tested.\");",
+              " pm.expect(r.status).to.eql(\"Completed\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-11 Filter Requests by Status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/admin_requests.php?status=Completed"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status filter returns 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Status filter includes created request and only completed requests\", () => {",
+              " const rs=pm.response.json().requests;",
+              " pm.expect(rs.some(r => Number(r.request_id)===Number(pm.collectionVariables.get(\"request_id\")))).to.eql(true);",
+              " rs.forEach(r => pm.expect(r.status).to.eql(\"Completed\"));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-12 Filter Request by description",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/admin_requests.php?search={{search_marker}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Description search returns 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Description search returns the uniquely marked test request\", () => {",
+              " const rs=pm.response.json().requests;",
+              " pm.expect(rs.length).to.eql(1);",
+              " pm.expect(Number(rs[0].request_id)).to.eql(Number(pm.collectionVariables.get(\"request_id\")));",
+              " pm.expect(rs[0].description).to.include(pm.environment.get(\"search_marker\"));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-13 Sort by priority",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response is 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Requests are sorted High \u2192 Medium \u2192 Low\", function () {",
+              "    const requests = pm.response.json().requests;",
+              "    const rank = { High: 0, Medium: 1, Low: 2 };",
+              "",
+              "    pm.expect(requests.length).to.be.above(1);",
+              "",
+              "    requests.forEach(function (request, index) {",
+              "        pm.expect(request.priority).to.be.oneOf([\"High\", \"Medium\", \"Low\"]);",
+              "",
+              "        if (index > 0) {",
+              "            pm.expect(rank[requests[index - 1].priority])",
+              "                .to.be.at.most(rank[request.priority]);",
+              "        }",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/admin_requests.php?sort=priority"
+      },
+      "response": []
+    },
+    {
+      "name": "API-10 Request Delete",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/delete_request.php?id={{request_id}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Deletion returns 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Created test request deleted\", () => {",
+              " const d=pm.response.json();",
+              " pm.expect(d.message).to.eql(\"Request deleted successfully.\");",
+              " pm.expect(Number(d.request_id)).to.eql(Number(pm.collectionVariables.get(\"request_id\")));",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": []
+}
